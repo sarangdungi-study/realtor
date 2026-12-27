@@ -1,0 +1,92 @@
+// 공인중개사 계산 문제 검산: 문제 조건으로 답을 다시 계산해요 (tools/gen.mjs가 만듦)
+export default {
+  'lb-e2-b02': () => 4 / 10,
+  'lb-e2-q01': () => {
+    const eq = (a) => {
+      const P = (a - 300) / 3
+      return [P, 300 + P]
+    }
+    const [p0, q0] = eq(900)
+    const [p1, q1] = eq(1200)
+    return '가격 ' + (p1 - p0) + ' 상승, 거래량 ' + (q1 - q0) + ' 증가'
+  },
+  'lb-e2-q02': () => {
+    const v = -0.6 * 5 + 0.5 * 4 + 0.3 * 10
+    return Math.round(v) + '% 증가'
+  },
+  'lb-e2-q07': () => {
+    const d = 2,
+      s = 4
+    let dq = 1
+    for (let i = 0; i < 20; i++) dq = (dq * d) / s
+    return dq < 1e-3 ? '수렴형, 공급곡선 기울기의 절댓값이 더 커서' : '발산형'
+  },
+  'lb-e3-q04': () => (90 - 55) / 2.5,
+  'lb-e3-q06': () => {
+    const a = 64 / 8 ** 2,
+      b = 16 / 2 ** 2
+    const r = Math.round((a / (a + b)) * 100)
+    return 'A ' + r + '%, B ' + (100 - r) + '%'
+  },
+  'lb-e3-q07': () => {
+    const f = (s, d) => s / d ** 2
+    const a = f(8000, 2)
+    return (100000 * a) / (a + f(9000, 3) + f(16000, 4))
+  },
+  'lb-e3-q08': () => {
+    for (let x = 0.5; x < 30; x += 0.5) if (Math.abs(40 / x ** 2 - 10 / (30 - x) ** 2) < 1e-9) return x
+  },
+  'lb-e3-q09': () => 300 / 1000 / (2000 / 10000),
+  'lb-e5-b02': () => 6000 / 4000,
+  'lb-e5-q01': () => ((8000 - 60000 * 0.05) / (100000 - 60000)) * 100,
+  'lb-e5-q03': () => 0.3 * 15 + 0.5 * 8 + 0.2 * -5,
+  'lb-e5-q05': () => {
+    const egi = 10000 * 0.9
+    const noi = egi - egi * 0.4
+    return noi - 3000 - 500
+  },
+  'lb-e5-q06': () => {
+    const pv = 660 / 1.1 + 605 / 1.1 ** 2
+    return 'NPV ' + Math.round(pv - 1000) + '만 원, PI ' + Math.round((pv / 1000) * 100) / 100
+  },
+  'lb-e5-q08': () => {
+    const noi = 12000 - 4000
+    return '순소득승수는 ' + 100000 / noi + '이다.'
+  },
+  'lb-e5-q11': () => 0.6 * 10 + 0.4 * 5,
+  'lb-e6-q01': () => 20000 * 0.087 - 20000 * 0.06,
+  'lb-e6-q02': () => {
+    let bal = 30000
+    let pay = 0
+    for (let k = 1; k <= 6; k++) {
+      pay = 1000 + bal * 0.05
+      bal -= 1000
+    }
+    return pay
+  },
+  'lb-e6-q04': () => {
+    const v = Math.min(50000 * 0.6, (6000 * 0.4) / 0.1)
+    return Math.floor(v / 10000) + '억 ' + (v % 10000).toLocaleString('en-US') + '만 원'
+  },
+  'lb-e7-q05': () => 500 * 6 + Math.max(0, 500 * 130 - 50000) * 0.1,
+  'lb-e8-b03': () => 5000 / 0.05 / 10000 + '억 원',
+  'lb-e8-q03': () => {
+    const c = 200 * 150
+    const v = c - ((c * 0.9) / 50) * 10
+    return Math.floor(v / 10000) + '억 ' + (v % 10000).toLocaleString('en-US') + '만 원'
+  },
+  'lb-e8-q04': () => {
+    const v = Math.round(20000 * 1.05 * 0.9 * (120 / 100))
+    return Math.floor(v / 10000) + '억 ' + (v % 10000).toLocaleString('en-US') + '만 원'
+  },
+  'lb-e8-q05': () => {
+    const v = Math.round(2000000 * 1.05 * 1.1 * 1.2)
+    return Math.floor(v / 10000) + '만 ' + (v % 10000).toLocaleString('en-US') + '원'
+  },
+  'lb-e8-q06': () => {
+    const v = Math.round((8000 * 0.95 * 0.75) / 0.06)
+    return Math.floor(v / 10000) + '억 ' + (v % 10000).toLocaleString('en-US') + '만 원'
+  },
+  'lb-e8-q07': () => 0.6 * 4 + 0.4 * 9,
+  'lb-c6-q06': () => (5 * 6) / (6 + 4) + '억 원',
+}
