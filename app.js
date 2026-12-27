@@ -226,7 +226,8 @@ const { subjects: SUBJECTS, concepts: CONCEPTS, problems: PROBLEMS, details: DET
   // ───────── 모의고사: 정해진 구성대로 문제를 뽑아 시간 안에 풀고, 다 낸 뒤에 채점
   const isReal = (p) => p.kind === 'real'
 
-  // 공인중개사 1차 출제 비율: 학개론 85 : 감정평가 15, 민법 85 : 민사특별법 15 (한 과목 40문항)
+  // 공인중개사 출제 비율(한 과목 40문항). 1차: 학개론 85 : 감정평가 15, 민법 85 : 민사특별법 15
+  // 2차: 중개사법 · 거래신고 70 : 실무 30, 국토계획 30 : 도시개발 · 정비 30 : 주택 · 건축 · 농지 40, 지적 30 : 등기 30 : 세법 40
   const LB_PLAN = {
     'lb-econ': [
       ['lb-e1', 4],
@@ -250,18 +251,54 @@ const { subjects: SUBJECTS, concepts: CONCEPTS, problems: PROBLEMS, details: DET
       ['lb-c9', 3],
       ['lb-c10', 6],
     ],
+    'lb-broker': [
+      ['lb-a1', 3],
+      ['lb-a2', 4],
+      ['lb-a3', 4],
+      ['lb-a4', 5],
+      ['lb-a5', 3],
+      ['lb-a6', 3],
+      ['lb-a7', 6],
+      ['lb-a8', 12],
+    ],
+    'lb-public': [
+      ['lb-p1', 5],
+      ['lb-p2', 4],
+      ['lb-p3', 3],
+      ['lb-p4', 6],
+      ['lb-p5', 6],
+      ['lb-p6', 7],
+      ['lb-p7', 7],
+      ['lb-p8', 2],
+    ],
+    'lb-registry': [
+      ['lb-r1', 6],
+      ['lb-r2', 6],
+      ['lb-r3', 6],
+      ['lb-r4', 6],
+      ['lb-r5', 6],
+      ['lb-r6', 4],
+      ['lb-r7', 6],
+    ],
   }
   const EXAMS = [
     ...[
       ['g-lb-econ', '부동산학개론 모의고사', 50, ['lb-econ']],
       ['g-lb-civil', '민법 및 민사특별법 모의고사', 50, ['lb-civil']],
       ['g-lb-first', '1차 전체 모의고사', 100, ['lb-econ', 'lb-civil']],
+      ['g-lb-broker', '공인중개사법령 모의고사', 50, ['lb-broker']],
+      ['g-lb-public', '부동산공법 모의고사', 50, ['lb-public']],
+      ['g-lb-registry', '공시법 및 세법 모의고사', 50, ['lb-registry']],
+      ['g-lb-second', '2차 전체 모의고사', 150, ['lb-broker', 'lb-public', 'lb-registry']],
     ].map(([id, name, min, subs]) => ({
       id,
       name,
       grade: LB,
       min,
-      desc: subs.length > 1 ? '시험 날처럼 두 과목을 이어서 풀어요.' : '시험과 같은 단원 비율로 한 과목만 풀어요.',
+      desc:
+        subs.length > 1
+          ? `시험 날처럼 ${subs.length > 2 ? '세' : '두'} 과목을 이어서 풀어요.`
+          : '시험과 같은 단원 비율로 한 과목만 풀어요.',
       pool: (p) => subs.includes(p.subject) && isReal(p),
       plan: subs.flatMap((k) => LB_PLAN[k]).map(([u, n]) => [u, 2.5, n]),
     })),
@@ -519,7 +556,7 @@ const { subjects: SUBJECTS, concepts: CONCEPTS, problems: PROBLEMS, details: DET
       ? `${low.map((b) => b.x.name).join(' · ')} 점수가 40점보다 낮아 과락이에요. 이 과목부터 올리세요.`
       : avg < 60
         ? `과락은 없어요. ${rows.length > 1 ? '평균을' : '점수를'} ${+(60 - avg).toFixed(2)}점 더 올리면 60점이에요.`
-        : `${rows.length > 1 ? '1차 합격 점수예요.' : '이 과목은 60점을 넘었어요.'} 시험 날까지 이 점수를 지키세요.`
+        : `${rows.length > 1 ? `${rows.length > 2 ? '2차' : '1차'} 합격 점수예요.` : '이 과목은 60점을 넘었어요.'} 시험 날까지 이 점수를 지키세요.`
     return `<div class="card lb-pass"><div class="lb-pass-h"><b>${low.length || avg < 60 ? '아직 합격 점수가 아니에요' : '합격 점수를 넘었어요'}</b><span class="mono">시험까지 ${ddayText()}</span></div>
       <div class="lb-bars">${rows
         .map(
@@ -767,7 +804,9 @@ const { subjects: SUBJECTS, concepts: CONCEPTS, problems: PROBLEMS, details: DET
         /* 깨졌으면 새로 뽑기 */
       }
     }
-    const pool = PROBLEMS
+    // 계획에서 지금까지 배운 단원에서만 뽑아요
+    const seen = new Set(window.REALTOR.weeks.slice(0, weekNow() + 1).flatMap((w) => w.units))
+    const pool = PROBLEMS.filter((p) => seen.has(p.unit))
     const fresh = pool.filter((p) => !lastCorrect(p.id))
     const src = (fresh.length >= 3 ? fresh : pool).slice()
     for (let i = src.length - 1; i > 0; i--) {
@@ -948,7 +987,7 @@ const { subjects: SUBJECTS, concepts: CONCEPTS, problems: PROBLEMS, details: DET
       ${phases
         .map(
           (ph) =>
-            `<div class="sec" data-toc="${ph}"><div class="sec-h"><h2>${ph}</h2>${ph === '2차 개념' ? '<span class="chip warn">2차 문제는 준비 중이에요</span>' : ''}</div><div class="card lb-weeks">${weeks
+            `<div class="sec" data-toc="${ph}"><div class="sec-h"><h2>${ph}</h2></div><div class="card lb-weeks">${weeks
               .map((w, i) =>
                 w.phase !== ph
                   ? ''

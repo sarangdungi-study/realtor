@@ -44,7 +44,7 @@ for (const [id, fn] of Object.entries(realtorChecks)) {
 }
 // 모의고사 구성은 app.js의 LB_PLAN에서 그대로 읽어 문제 수가 되는지 봐요
 const appSrc = readFileSync(new URL('./app.js', import.meta.url), 'utf8')
-const lbPlan = [...appSrc.slice(appSrc.indexOf('const LB_PLAN'), appSrc.indexOf('const EXAMS')).matchAll(/\['(lb-[ec]\d+)', (\d+)\]/g)]
+const lbPlan = [...appSrc.slice(appSrc.indexOf('const LB_PLAN'), appSrc.indexOf('const EXAMS')).matchAll(/\['(lb-[a-z]\d+)', (\d+)\]/g)]
 for (const s of R.subjects) {
   const mine = lbPlan.filter((m) => units.get(m[1]) === s.id)
   if (mine.reduce((a, m) => a + Number(m[2]), 0) !== 40) oops.push(`${s.name}: 모의고사가 40문항이 아님`)
