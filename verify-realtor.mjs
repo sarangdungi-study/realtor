@@ -154,6 +154,10 @@ export default {
   'lb-a5-q04': () => (40000 * 4) / 1000 + '만원',
   'lb-a5-q06': () => 50 / 2 + '만원',
   'lb-a7-q11': () => (40000 * 7) / 100,
+  'lb-a7-q17': () => {
+    const v = 40000 * 0.3
+    return Math.floor(v / 10000) + '억 ' + (v % 10000).toLocaleString('en-US') + '만원'
+  },
   'lb-a8-q09': () => {
     const v = 30000 + 400 * 100
     return v <= 90000 ? `환산보증금은 ${v / 10000}억원으로 적용 기준 금액 이하이다.` : '초과'
@@ -161,6 +165,31 @@ export default {
   'lb-a8-q13': () => {
     const v = 30000 - 24000 / 10
     return `${Math.floor(v / 10000)}억 ${(v % 10000).toLocaleString('en-US')}만원`
+  },
+  'lb-a8-q20': () => {
+    const v = 50000 * 0.1 + 50000 * 0.2
+    return Math.floor(v / 10000) + '억 ' + (v % 10000).toLocaleString('en-US') + '만원'
+  },
+  'lb-a8-q22': () => Math.min(5500, 9000 / 2).toLocaleString('en-US') + '만원',
+  'lb-a8-q23': () => {
+    const v = Math.round((60000000 * Math.min(0.1, 0.025 + 0.02)) / 12)
+    return Math.floor(v / 10000) + '만 ' + (v % 10000).toLocaleString('en-US') + '원'
+  },
+  'lb-a8-q28': () => Math.min(5000, 4200).toLocaleString('en-US') + '만원',
+  'lb-a8-q29': () => Math.round((48000000 * Math.min(0.12, 0.025 * 4.5)) / 12 / 10000) + '만원',
+  'lb-a8-q30': () =>
+    [
+      ['ㄱ', 2000, 40],
+      ['ㄴ', 3000, 40],
+      ['ㄷ', 6500, 0],
+      ['ㄹ', 500, 62],
+    ]
+      .filter((x) => x[1] + x[2] * 100 <= 6500)
+      .map((x) => x[0])
+      .join(', '),
+  'lb-a8-q32': () => {
+    const v = Math.min(18000, 20000 - 8000)
+    return Math.floor(v / 10000) + '억 ' + (v % 10000).toLocaleString('en-US') + '만원'
   },
   'lb-p2-q06': () => (700 * 200 + 300 * 400) / 1000,
   'lb-p2-q07': () => (600 * 80 + 900 * 60) / 100,
