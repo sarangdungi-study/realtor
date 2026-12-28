@@ -3877,3 +3877,13 @@ body.lb #nav a[data-r='plan'] {
     padding: 4px 3px;
   }
 }
+
+/* 폰: 꼬리표가 많아도 채점 표시가 혼자 다음 줄로 밀리지 않게 카드 오른쪽 위에 */
+@media (max-width: 640px) {
+  .qcard .head .mark {
+    position: absolute;
+    top: -38px;
+    right: -16px;
+    margin: 0;
+  }
+}
