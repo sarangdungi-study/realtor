@@ -1395,7 +1395,8 @@ const { subjects: SUBJECTS, concepts: CONCEPTS, problems: PROBLEMS, details: DET
   }
   // 근거 조문과 확인한 날
   const lawHtml = (x) =>
-    x.law ? `<p class="lb-law"><b>근거</b> ${x.law} <span class="muted">· ${x.checked.replace(/-/g, '. ')} 확인</span></p>` : ''
+    (x.law ? `<p class="lb-law"><b>근거</b> ${x.law} <span class="muted">· ${x.checked.replace(/-/g, '. ')} 확인</span></p>` : '') +
+    (x.todo ? `<p class="lb-law"><b>아직 원문을 보지 못한 것</b> ${x.todo}</p>` : '')
   function stepsHtml(p, st) {
     const easy = (p.similar || []).map(P).filter(Boolean)
     const stuckC = st.stuck.map((k) => [k, C(k)]).filter((x) => x[1])
