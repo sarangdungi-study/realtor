@@ -34783,7 +34783,7 @@ window.REALTOR.problems.push(
     level: 3,
     grade: '공인중개사',
     type: 'choice',
-    body: '오피스텔의 분양수요함수가 Q<sub>d</sub> = 600 - (3/2)P로 주어져 있다. 이 경우 사업시행자가 분양수입을 극대화하기 위한 오피스텔 분양가격은?(단, P는 분양가격이고 단위는 만원/m<sup>2</sup>, Q<sub>d</sub>는 수요량이고 단위는 m<sup>2</sup>, X축은 수량, Y축은 가격이며, 주어진 조건에 한함)<div class="bogi"><div>d   있다. 이 경우 사업시행자가 분양수입을 극대화하기 위한 오피스텔 분양가격은?(단, P는 분양가격이고 단위는 만원/m2, Q 는 수요량이고 단위는 m2, X축은d수량, Y축은 가격이며, 주어진 조건에 한함)</div></div>',
+    body: '오피스텔의 분양수요함수가 Q<sub>d</sub> = 600 - (3/2)P로 주어져 있다. 이 경우 사업시행자가 분양수입을 극대화하기 위한 오피스텔 분양가격은?(단, P는 분양가격이고 단위는 만원/m<sup>2</sup>, Q<sub>d</sub>는 수요량이고 단위는 m<sup>2</sup>, X축은 수량, Y축은 가격이며, 주어진 조건에 한함)',
     choices: ['180만원/m<sup>2</sup>', '190만원/m<sup>2</sup>', '200만원/m<sup>2</sup>', '210만원/m<sup>2</sup>', '220만원/m<sup>2</sup>'],
     answer: 3,
     concepts: ['lb-e-demand'],
