@@ -5479,7 +5479,7 @@ window.REALTOR.problems.push(
     level: 3,
     grade: '공인중개사',
     type: 'choice',
-    body: '다음은 거주자 甲의 국내소재 토지(등기됨)의 양도소득세 관련 자료이다. 양도차익을 최소화하기 위한 필요경비금액은?(단, 주어진 자료 외에는 고려하지 않음)<div class="bogi"><table><tr><th></th><th>양도당시(2026.10.18.)</th><th>취득당시(2020.3.7.)</th></tr><tr><td>실지거래가액</td><td>10억원</td><td>-</td></tr><tr><td>매매사례가액</td><td>-</td><td>-</td></tr><tr><td>감정가액</td><td>-</td><td>-</td></tr><tr><td>기준시가</td><td>6억원</td><td>3억원</td></tr></table><div>○ 법령에 따른 적격증명서류에 의해 확인되는 자본적 지출액은 7천만원이며, 양도비는 2천만원이다.</div></div>',
+    body: '다음은 거주자 甲의 국내소재 토지(등기됨)의 양도소득세 관련 자료이다. 양도차익을 최소화하기 위한 필요경비금액은?(단, 주어진 자료 외에는 고려하지 않음)<div class="bogi"><table><tr><th></th><th>양도당시<br>(2026.10.18.)</th><th>취득당시<br>(2020.3.7.)</th></tr><tr><td>실지거래가액</td><td>10억원</td><td>-</td></tr><tr><td>매매사례가액</td><td>-</td><td>-</td></tr><tr><td>감정가액</td><td>-</td><td>-</td></tr><tr><td>기준시가</td><td>6억원</td><td>3억원</td></tr></table><div>○ 법령에 따른 적격증명서류에 의해 확인되는 자본적 지출액은 7천만원이며, 양도비는 2천만원이다.</div></div>',
     choices: ['5천만원', '9천만원', '5억원', '5억 9백만원', '5억 7천 9백만원'],
     answer: 4,
     concepts: ['lb-r-convert'],
