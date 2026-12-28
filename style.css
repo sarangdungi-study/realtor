@@ -3540,8 +3540,13 @@ a.icon-btn {
   }
   .qbox .bogi td,
   .qbox .bogi th {
-    padding: 4px 3px;
+    padding: 4px 5px;
     font-size: 13px;
+  }
+  .qbox .bogi table.wide td,
+  .qbox .bogi table.wide th {
+    padding: 4px 2px;
+    font-size: 12px;
     letter-spacing: -0.4px;
   }
   .law-h {
