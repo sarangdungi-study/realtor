@@ -3887,3 +3887,8 @@ body.lb #nav a[data-r='plan'] {
     margin: 0;
   }
 }
+
+sup,
+sub {
+  white-space: nowrap;
+}
