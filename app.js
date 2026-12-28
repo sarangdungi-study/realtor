@@ -102,6 +102,16 @@ const { subjects: SUBJECTS, concepts: CONCEPTS, problems: PROBLEMS, details: DET
   }
 
   // ───────── 긴 화면 길잡이: 옆 목차(가로 화면) + 떠 있는 버튼(목차 · 맨 위로)
+  // 아이폰 사파리는 sticky 머리 안의 고정 메뉴를 잘라 그린다. 세로 화면에서는 메뉴를 body로 옮긴다
+  {
+    const nav = document.getElementById('nav'),
+      home = nav.parentNode,
+      next = nav.nextSibling,
+      tall = matchMedia('(orientation: portrait)'),
+      put = () => (tall.matches ? document.body.appendChild(nav) : home.insertBefore(nav, next))
+    put()
+    tall.addEventListener('change', put)
+  }
   let tocObs = null
   document.addEventListener('click', (e) => {
     const m = document.getElementById('fabMenu')
@@ -1476,9 +1486,18 @@ const { subjects: SUBJECTS, concepts: CONCEPTS, problems: PROBLEMS, details: DET
         return `<div class="cd-block cd-ex"><h3>${b.h}</h3>${b.q ? `<div class="cd-q">${b.q}</div>` : ''}<ol>${b.steps.map((x) => `<li>${x}</li>`).join('')}</ol>${b.a ? `<div class="cd-a"><span class="hand">답</span> ${b.a}</div>` : ''}</div>`
       return `<div class="cd-block"><h3>${b.h}</h3><ul>${(b.items || []).map((x) => `<li>${x}</li>`).join('')}</ul></div>`
     }
-    return `<div class="sec" data-toc="자세히 알기"><div class="sec-h"><h2>자세히 알기</h2></div>
+    return (
+      `<div class="sec" data-toc="자세히 알기"><div class="sec-h"><h2>자세히 알기</h2></div>
       <div class="card cd-card">${d.blocks.map(block).join('')}
-      ${d.trap ? `<div class="ev-trap"><span class="hand">자주 틀리는 점</span>${d.trap}</div>` : ''}</div></div>`
+      ${d.trap ? `<div class="ev-trap"><span class="hand">자주 틀리는 점</span>${d.trap}</div>` : ''}</div></div>` + whyHtml(d.why)
+    )
+  }
+  // 왜 나누는지, 그 구별이 어느 개념에서 다시 쓰이는지
+  function whyHtml(y) {
+    if (!y) return ''
+    return `<div class="sec" data-toc="이유와 연결"><div class="sec-h"><h2>왜 나눌까요?</h2></div>
+      <div class="card cd-card"><div class="why-w">${y.w.map((x) => `<p>${x}</p>`).join('')}${y.law ? '' : '<p class="why-note">조문에 적힌 이유가 아니라, 규정을 견주어 풀어 쓴 설명이에요.</p>'}</div>
+      <div class="cd-block"><h3>여기에 쓰여요</h3><div class="why-u">${y.u.map(([t, to]) => `<a href="#/c/${to}"><span>${t}</span><b>${C(to).name} →</b></a>`).join('')}</div></div></div></div>`
   }
   function nextConceptHtml(id) {
     const ids = Object.keys(CONCEPTS)

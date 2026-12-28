@@ -1366,10 +1366,18 @@ textarea:focus,
     gap: 0;
     justify-content: space-around;
     padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-    background: color-mix(in srgb, var(--sheet) 94%, transparent);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: var(--sheet);
     border-top: 1px solid var(--rule);
+  }
+  /* 주소창이 접힐 때 메뉴 아래로 본문이 비치지 않게 */
+  #nav::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 120px;
+    background: var(--sheet);
   }
   #nav a {
     flex: 1;
@@ -3016,6 +3024,9 @@ a.icon-btn {
   padding-left: 22px;
   line-height: 1.75;
 }
+.cd-card > * {
+  min-width: 0;
+}
 .cd-table {
   overflow-x: auto;
 }
@@ -3030,11 +3041,44 @@ a.icon-btn {
   padding: 8px 10px;
   text-align: left;
   vertical-align: top;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.cd-table td:first-child {
+  min-width: 5.5em;
 }
 .cd-table th {
   background: var(--paper-2);
   font-weight: 800;
-  white-space: nowrap;
+}
+/* 이유와 연결 */
+.why-w p {
+  margin: 0;
+  line-height: 1.7;
+  word-break: keep-all;
+}
+.why-w p + p {
+  margin-top: 10px;
+}
+.why-w .why-note {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.why-u {
+  display: grid;
+}
+.why-u a {
+  display: grid;
+  gap: 2px;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+  color: var(--ink);
+  line-height: 1.6;
+  word-break: keep-all;
+}
+.why-u a b {
+  font-size: 15px;
+  color: var(--c, var(--marker-ink));
 }
 .cd-ex {
   padding: 14px 16px;
