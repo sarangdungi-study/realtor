@@ -3449,6 +3449,114 @@ a.icon-btn {
   color: var(--ink);
   text-decoration: none;
 }
+.chip.fixed {
+  border-color: var(--red-pen);
+  color: var(--red-pen);
+}
+.past-round {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+.past-round b {
+  margin-right: 8px;
+}
+.law-ba {
+  border: 1.5px solid var(--rule-2);
+  border-radius: 10px;
+  overflow: hidden;
+  font-size: 14px;
+}
+.law-h,
+.law-r {
+  display: grid;
+  grid-template-columns: minmax(80px, 0.7fr) 1fr 1fr;
+  gap: 12px;
+  padding: 9px 12px;
+}
+.law-h {
+  font-weight: 700;
+  background: var(--rule);
+}
+.law-r + .law-r {
+  border-top: 1px solid var(--rule-2);
+}
+.past-box details {
+  font-size: 14px;
+}
+.past-box summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.was ol {
+  padding-left: 22px;
+}
+.solve > .card,
+.qbox {
+  min-width: 0;
+}
+.past-each li.plain {
+  display: block;
+}
+.past-ans {
+  margin: 6px 0;
+  font-weight: 700;
+}
+.past-each {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.past-each li {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
+}
+.past-each li.on {
+  background: var(--rule);
+}
+.qbox table,
+.was table {
+  border-collapse: collapse;
+  font-size: 0.92em;
+}
+.qbox td,
+.qbox th,
+.was td,
+.was th {
+  padding: 4px 8px;
+  border: 1px solid var(--rule-2);
+}
+.qbox td,
+.qbox th {
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .qbox .bogi {
+    padding: 12px;
+    overflow-x: auto;
+  }
+  .qbox .bogi td,
+  .qbox .bogi th {
+    padding: 4px 5px;
+    font-size: 13px;
+  }
+  .law-h {
+    display: none;
+  }
+  .law-r {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .law-r [data-l]::before {
+    content: attr(data-l);
+    display: block;
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+}
 /* 옛한글: 조합형 자모를 한 글자로 그려 주는 글꼴로 */
 @font-face {
   font-family: 'OHG';
@@ -3749,4 +3857,17 @@ body.lb #nav a[data-r='plan'] {
 /* 날짜: 숫자 글꼴에 한글이 없어 기본 글꼴로 */
 .today .date {
   font-family: inherit;
+}
+@media (max-width: 480px) {
+  .qbox .bogi:has(table) {
+    padding: 4px;
+  }
+  .qbox .bogi table {
+    font-size: 12px;
+    letter-spacing: -0.04em;
+  }
+  .qbox .bogi td,
+  .qbox .bogi th {
+    padding: 4px 3px;
+  }
 }

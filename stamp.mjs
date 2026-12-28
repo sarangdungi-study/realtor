@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 
 const v = Date.now().toString(36)
 const html = readFileSync('index.html', 'utf8').replace(
-  /(href|src)="(style\.css|data-realtor\.js|store\.js|dialog\.js|ink\.js|app\.js)(\?v=[\w]+)?"/g,
+  /(href|src)="(style\.css|data-realtor\.js|data-past\.js|store\.js|dialog\.js|ink\.js|app\.js)(\?v=[\w]+)?"/g,
   `$1="$2?v=${v}"`,
 )
 writeFileSync('index.html', html)

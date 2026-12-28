@@ -11,7 +11,7 @@ const { subjects: SUBJECTS, concepts: CONCEPTS, problems: PROBLEMS, details: DET
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
   // 만든 날: 2026-11-02 → 11.02
   const madeLabel = (p) => (p.made ? p.made.slice(5).replace('-', '.') : '')
-  const strip = (h) => h.replace(/<br>/g, ' ').replace(/<[^>]+>/g, '')
+  const strip = (h) => h.replace(/<br>|<\/?(div|tr|td|th)\b[^>]*>/g, ' ').replace(/<[^>]+>/g, '')
   const day = (ts) => {
     const d = new Date(ts)
     return `${d.getMonth() + 1}/${d.getDate()}`
@@ -216,11 +216,21 @@ const { subjects: SUBJECTS, concepts: CONCEPTS, problems: PROBLEMS, details: DET
     return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}. ${'일월화수목금토'[d.getDay()]}요일`
   }
 
-  // ───────── 실전 문제 아래: 큐넷 기출로 이어서 연습하는 길 (기출 원문은 싣지 않음)
+  // ───────── 기출: 법이 바뀐 문제는 (변형)으로 고치고, 풀이 아래에 바뀌기 전 법과 바뀐 뒤 법을 나란히
+  const KIND = { real: '실전', easy: '기초', past: '기출' }
+  const kindLabel = (p) => (p.kind === 'past' ? `제${p.slot} 기출` : `${KIND[p.kind]} · ${p.slot}`)
+  const fixedChip = (p) => (p.fixed ? '<span class="chip fixed">(변형)</span>' : '')
   function pastHtml(p) {
-    return p.kind === 'real'
-      ? `<div class="past-box"><b>지난 시험 문제로 더 연습</b><p>큐넷에서 받은 뒤 ${S(p.subject).name}에서 같은 단원 문제를 골라 풀어 보세요. 시험 뒤에 바뀐 법도 함께 확인하세요.</p><div class="past-links"><a href="${window.REALTOR.exam.url}" target="_blank" rel="noopener">큐넷 공인중개사</a></div></div>`
-      : ''
+    if (p.kind !== 'past') return ''
+    const f = p.fixed
+    const rows = f && (f.rows || [])
+    return `${
+      f
+        ? `<div class="past-box"><b>(변형) ${f.why ? '답이 하나가 되게 고친 문제예요' : '지금 법에 맞게 고친 문제예요'}</b>${f.why ? `<p>${f.why}</p>` : `<p>${f.law} · ${f.when}</p>`}
+        ${rows.length ? `<div class="law-ba"><div class="law-h"><span></span><span>바뀌기 전 법</span><span>바뀐 뒤 법</span></div>${rows.map(([a, b, c]) => `<div class="law-r"><b>${a}</b><span data-l="바뀌기 전 법">${b}</span><span data-l="바뀐 뒤 법">${c}</span></div>`).join('')}</div>` : ''}
+        <p>${f.ans}</p>${f.was ? `<details><summary>시험에 나온 원래 문제 보기</summary><div class="was">${f.was.body}<ol>${f.was.choices.map((c) => `<li>${c}</li>`).join('')}</ol><p class="small muted">그때 정답: ${f.official}</p></div></details>` : ''}</div>`
+        : ''
+    }<p class="small muted">${p.fixed ? '제' + p.round + '회 시험문제를 고친 것이라 공단의 공식 문제와 정답이 아니에요. ' : ''}문제 출처: 한국산업인력공단, 제${p.round}회 공인중개사 시험 (공공누리 제1유형). 풀이는 이 사이트에서 썼어요.</p>`
   }
 
   // ───────── 모의고사: 정해진 구성대로 문제를 뽑아 시간 안에 풀고, 다 낸 뒤에 채점
@@ -303,6 +313,42 @@ const { subjects: SUBJECTS, concepts: CONCEPTS, problems: PROBLEMS, details: DET
       plan: subs.flatMap((k) => LB_PLAN[k]).map(([u, n]) => [u, 2.5, n]),
     })),
   ]
+  // 기출: 회차마다 과목별 40문제를 시험지 순서 그대로
+  const PAST_ROUNDS = [...new Set(PROBLEMS.filter((p) => p.kind === 'past').map((p) => p.round))].sort((a, b) => b - a)
+  for (const n of PAST_ROUNDS)
+    for (const [k, name, min, subs] of [
+      ['first', '1차 전체', 100, ['lb-econ', 'lb-civil']],
+      ...SUBJECTS.map((x) => [x.id.slice(3), x.name, 50, [x.id]]),
+      ['second', '2차 전체', 150, ['lb-broker', 'lb-public', 'lb-registry']],
+    ]) {
+      const have = subs.every((x) => PROBLEMS.some((p) => p.round === n && p.subject === x))
+      if (have)
+        EXAMS.push({
+          id: `past-${n}-${k}`,
+          round: n,
+          label: name,
+          name: `제${n}회 기출 · ${name}`,
+          grade: '기출',
+          min,
+          count: 40 * subs.length,
+          desc: '시험지 순서 그대로 풀어요. 법이 바뀐 문제는 지금 법에 맞게 고쳤어요.',
+          pool: (p) => p.round === n && subs.includes(p.subject),
+        })
+    }
+  function pastRounds(log) {
+    if (!PAST_ROUNDS.length) return ''
+    return `<div class="sec" data-toc="기출"><div class="sec-h"><h2>기출문제</h2></div><p class="small muted">시간을 재고 풀어요. 한 문제씩 보려면 <a href="#/problems" data-past>문제 목록</a>에서 기출을 고르세요.</p>
+      ${PAST_ROUNDS.map((n) => {
+        const list = EXAMS.filter((E) => E.round === n)
+        const fixed = PROBLEMS.filter((p) => p.round === n && p.fixed).length
+        return `<div class="card past-round"><div><b>제${n}회</b><span class="small muted">${window.REALTOR.pastDays[n].replace(/-0?/g, '. ')} 시험${fixed ? ` · (변형) ${fixed}문제` : ''}</span></div><div class="past-links">${list
+          .map((E) => {
+            const last = log.filter((x) => x.eid === E.id).pop()
+            return `<a href="#/exam/${E.id}">${E.label}${last ? ` <span class="mono">${last.score}점</span>` : ''}</a>`
+          })
+          .join('')}</div></div>`
+      }).join('')}</div>`
+  }
   const unitOk = (u) => (p) => p.unit === u
   const shuffle = (a) => {
     const b = a.slice()
@@ -330,7 +376,7 @@ const { subjects: SUBJECTS, concepts: CONCEPTS, problems: PROBLEMS, details: DET
     // 공인중개사는 덜 풀어 본 문제부터 뽑아요
     const mix = (list) => shuffle(list).sort((a, b) => Store.stat(a.id).tries - Store.stat(b.id).tries)
     if (E.plan) E.plan.forEach(([u, pt, n]) => take(mix(pool.filter((p) => unitOk(u)(p) && p.points === pt)), n))
-    else take(shuffle(pool), E.count)
+    else take(E.round ? pool : shuffle(pool), E.count)
     return out.sort((a, b) => pool.indexOf(a) - pool.indexOf(b)).map((p) => p.id)
   }
   const examPlanSize = (E) => (E.plan ? E.plan.reduce((a, x) => a + x[2], 0) : E.count)
@@ -365,8 +411,8 @@ const { subjects: SUBJECTS, concepts: CONCEPTS, problems: PROBLEMS, details: DET
   function exams() {
     const log = readJson(examLogKey(), [])
     const cur = readJson(examKey(), null)
-    const list = EXAMS
-    $app.innerHTML = `<a class="crumb" href="#/problems">← 문제</a><h1>모의고사</h1>
+    const list = EXAMS.filter((E) => !E.round)
+    $app.innerHTML = `<a class="crumb" href="#/problems">← 문제</a><h1>모의고사 · 기출</h1>
       <p class="lead">시간을 재고 한 번에 풀어요. 다 낼 때까지 정답은 안 보여요. 틀린 문제는 오답노트로 들어가요.</p>
             ${cur && EXAMS.find((E) => E.id === cur.eid) ? `<a class="card path-card" href="#/exam/${cur.eid}"><div><b>보던 시험이 있어요: ${EXAMS.find((E) => E.id === cur.eid).name}</b><div class="small muted">남은 시간 ${mmss(cur.end - Date.now())}</div></div><span class="btn main sm">이어서 풀기 →</span></a>` : ''}
       <div class="exam-grid">${
@@ -383,6 +429,7 @@ const { subjects: SUBJECTS, concepts: CONCEPTS, problems: PROBLEMS, details: DET
           })
           .join('') || '<div class="empty">모의고사는 아직 준비 중이에요.</div>'
       }</div>
+      ${pastRounds(log)}
       ${
         log.length
           ? `<div class="sec"><div class="sec-h"><h2>지난 시험</h2></div><div class="exam-log">${log
@@ -395,6 +442,7 @@ const { subjects: SUBJECTS, concepts: CONCEPTS, problems: PROBLEMS, details: DET
               .join('')}</div></div>`
           : ''
       }`
+    $app.querySelectorAll('[data-past]').forEach((a) => (a.onclick = () => (ui.kind = 'past')))
   }
 
   function exam(eid, q) {
@@ -447,7 +495,7 @@ const { subjects: SUBJECTS, concepts: CONCEPTS, problems: PROBLEMS, details: DET
           )
           .join('')}</div>
         <div class="solve" style="--c:${sub.color}">
-          <div class="card qcard"><div class="head"><span class="chip pink mono">${i + 1}번</span><span class="chip subj">${sub.name} · ${pUnit(p)}</span><span class="chip mono">${p.points}점</span></div>
+          <div class="card qcard"><div class="head"><span class="chip pink mono">${i + 1}번</span><span class="chip subj">${sub.name} · ${pUnit(p)}</span>${fixedChip(p)}<span class="chip mono">${p.points}점</span></div>
             <div class="qbox">${p.body}</div>
             ${p.type === 'choice' ? `<div class="choices">${p.choices.map((c, k) => `<button data-i="${k + 1}" class="${Number(a) === k + 1 ? 'on' : ''}"><span class="n">${k + 1}</span><span>${c}</span></button>`).join('')}</div>` : ''}
           </div>
@@ -915,7 +963,7 @@ const { subjects: SUBJECTS, concepts: CONCEPTS, problems: PROBLEMS, details: DET
     const w = window.REALTOR.weeks[k]
     return `<div class="sec" data-toc="이번 주"><div class="sec-h"><h2>${daysTo(w.from) > 0 ? '첫 주' : '이번 주'}</h2><a class="more" href="#/plan">전체 계획 →</a></div>
       <div class="card lb-week"><div class="small muted">${k + 1}주차 · ${md(w.from)}부터 · ${w.phase}</div><h3>${w.title}</h3><p>${w.todo}</p>
-      ${w.units.map((u) => unitLink(u, st.last)).join('')}${/모의고사/.test(w.title) ? '<a class="btn main sm" href="#/exams">모의고사 보기</a>' : ''}${/기출/.test(w.title) ? `<a class="btn main sm" href="${window.REALTOR.exam.url}" target="_blank" rel="noopener">큐넷 열기</a>` : ''}</div></div>`
+      ${w.units.map((u) => unitLink(u, st.last)).join('')}${/모의고사/.test(w.title) ? '<a class="btn main sm" href="#/exams">모의고사 보기</a>' : ''}${/기출/.test(w.title) ? `<a class="btn main sm" href="#/exams">기출 풀기</a>` : ''}</div></div>`
   }
   function realtorHome() {
     const u = Store.user()
@@ -1075,7 +1123,7 @@ const { subjects: SUBJECTS, concepts: CONCEPTS, problems: PROBLEMS, details: DET
     if (ui.ugroup !== 'all' && !base.some((p) => unitGroup(unitObj(p)) === ui.ugroup)) ui.ugroup = 'all'
     // 고른 단원이 지금 영역에 없으면 단원 선택을 풀어요
     if (ui.unit !== 'all' && !base.some((p) => p.unit === ui.unit && unitGroup(unitObj(p)) === ui.ugroup)) ui.unit = 'all'
-    $app.innerHTML = `<div class="sec-h" style="margin:0"><h1>문제</h1><a class="btn ghost sm" href="#/exams">모의고사 →</a></div><p class="lead">과목과 단원을 고르세요. 막히면 문제 안에서 개념을 볼 수 있어요.</p>
+    $app.innerHTML = `<div class="sec-h" style="margin:0"><h1>문제</h1><a class="btn ghost sm" href="#/exams">모의고사 · 기출 →</a></div><p class="lead">과목과 단원을 고르세요. 막히면 문제 안에서 개념을 볼 수 있어요.</p>
       <div class="filters">
         <label class="search">${ICON.search}<input id="q" placeholder="문제·개념 찾기 (예: 유치권, 탄력성)" value="${esc(ui.q)}"></label>
         <select id="sort">${Object.entries(SORTS)
@@ -1085,6 +1133,7 @@ const { subjects: SUBJECTS, concepts: CONCEPTS, problems: PROBLEMS, details: DET
             <div class="filters">${subjSeg('subj', PROBLEMS)}
         <div class="seg" data-k="kind">${[
           ['real', '실전'],
+          ['past', '기출'],
           ['easy', '기초'],
           ['all', '모두'],
         ]
@@ -1178,8 +1227,8 @@ const { subjects: SUBJECTS, concepts: CONCEPTS, problems: PROBLEMS, details: DET
     const mark = !s.tries ? '' : s.last.correct ? '<span class="chip ok">맞힘</span>' : '<span class="chip bad">틀림</span>'
     return `<a class="pcard" style="--c:${sub.color}" href="#/p/${p.id}${from ? `?from=${from}` : ''}">
       <div class="top"><span class="chip subj" data-fu="${p.id}" title="이 단원만 보기">${sub.name} · ${pUnit(p)}</span><span class="pts">${p.points}점</span></div>
-      <div class="q">${strip(p.body)}</div>
-      <div class="bot"><span class="kind">${p.kind === 'real' ? '실전' : '기초'} · ${p.slot}</span>${p.made ? `<span class="made mono" title="만든 날">${madeLabel(p)}</span>` : ''}${mark}${s.wrong ? `<span class="chip warn">${s.wrong}번 틀림</span>` : ''}
+      <div class="q">${p.fixed ? '(변형) ' : ''}${strip(p.body)}</div>
+      <div class="bot"><span class="kind">${kindLabel(p)}</span>${fixedChip(p)}${p.made ? `<span class="made mono" title="만든 날">${madeLabel(p)}</span>` : ''}${mark}${s.wrong ? `<span class="chip warn">${s.wrong}번 틀림</span>` : ''}
         <span class="dots" title="난이도">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= p.level ? 'on' : ''}"></i>`).join('')}</span></div></a>`
   }
 
@@ -1207,7 +1256,7 @@ const { subjects: SUBJECTS, concepts: CONCEPTS, problems: PROBLEMS, details: DET
       <div class="solve" style="--c:${sub.color}">
         <div class="card qcard ${st.ink ? 'inking' : ''}">
           <div class="head"><span class="chip subj">${sub.name} · ${pUnit(p)}</span>
-            <span class="chip">${p.kind === 'real' ? '실전' : '기초'} · ${p.slot}</span><span class="chip pink mono">${p.points}점</span>${p.made ? `<span class="chip" title="만든 날">${madeLabel(p)} 만듦</span>` : ''}
+            <span class="chip">${kindLabel(p)}</span>${fixedChip(p)}<span class="chip pink mono">${p.points}점</span>${p.made ? `<span class="chip" title="만든 날">${madeLabel(p)} 만듦</span>` : ''}
             
             <button type="button" class="ink-toggle" id="inkBtn">${st.ink ? '연습장 닫기' : Ink.has(inkKey(p.id)) ? '연습장 (쓴 것 있음)' : '연습장'}</button>${gradeMark(st.graded)}</div>
           <div class="qbox">${p.body}</div>
@@ -1368,9 +1417,9 @@ const { subjects: SUBJECTS, concepts: CONCEPTS, problems: PROBLEMS, details: DET
       }
       <div class="step"><div class="h"><span class="no">${++n}</span>원래 문제로 돌아와서</div>
         <div class="b">
-          ${st.hint ? `<div class="sol"><span class="tag hand">힌트</span>${p.hint}</div>` : '<button class="btn sm" id="hintBtn">힌트 보기</button>'}
+          ${!p.hint ? '' : st.hint ? `<div class="sol"><span class="tag hand">힌트</span>${p.hint}</div>` : '<button class="btn sm" id="hintBtn">힌트 보기</button>'}
           ${
-            st.hint
+            st.hint || !p.hint
               ? st.sol
                 ? `<div class="sol"><span class="tag hand">풀이</span><br>${p.solution}</div>
               
@@ -1407,9 +1456,10 @@ const { subjects: SUBJECTS, concepts: CONCEPTS, problems: PROBLEMS, details: DET
   function cNode(k, stuckN, n) {
     const c = C(k),
       real = usedBy(k).filter((p) => p.kind === 'real').length,
-      easy = usedBy(k).length - real
+      past = usedBy(k).filter((p) => p.kind === 'past').length,
+      easy = usedBy(k).length - real - past
     return `<a class="cnode" style="--c:${S(c.subject).color}" href="#/c/${k}"><span class="ord">${String(n || c.order).padStart(2, '0')}</span>
-      <div class="t"><b>${c.name}</b><div>${real ? `실전 ${real}문제` : `기초 ${easy}문제`}에 쓰여요</div></div>
+      <div class="t"><b>${c.name}</b><div>${real ? `실전 ${real}문제` : `기초 ${easy}문제`}${past ? ` · 기출 ${past}문제` : ''}에 쓰여요</div></div>
       ${stuckN ? `<span class="chip bad">${stuckN}번 막힘</span>` : ''}</a>`
   }
   // 개념 자세히 알기: 기준 · 표 · 예제 풀이 · 헷갈리는 점
@@ -1442,7 +1492,8 @@ const { subjects: SUBJECTS, concepts: CONCEPTS, problems: PROBLEMS, details: DET
     const from = q.get('from'),
       sub = S(c.subject)
     const easy = usedBy(id).filter((p) => p.kind === 'easy'),
-      real = usedBy(id).filter((p) => p.kind === 'real')
+      real = usedBy(id).filter((p) => p.kind === 'real'),
+      past = usedBy(id).filter((p) => p.kind === 'past')
     $app.innerHTML = `
       ${from && P(from) ? `<a class="crumb" href="#/p/${from}">← 원래 문제로</a>` : `<a class="crumb" href="#/concepts">← 개념 지도</a>`}
       <div style="--c:${sub.color}"><span class="chip subj">${sub.name} · ${pUnit(c)}</span></div>
@@ -1460,6 +1511,7 @@ const { subjects: SUBJECTS, concepts: CONCEPTS, problems: PROBLEMS, details: DET
       ${detailHtml(id)}
       ${easy.length ? `<div class="sec"><div class="sec-h"><h2>먼저 쉬운 문제로</h2></div><div class="pgrid">${easy.map((p) => pCard(p, id)).join('')}</div></div>` : ''}
       ${real.length ? `<div class="sec"><div class="sec-h"><h2>이 개념을 쓰는 실전 문제</h2></div><div class="pgrid">${real.map((p) => pCard(p, id)).join('')}</div></div>` : ''}
+      ${past.length ? `<div class="sec"><div class="sec-h"><h2>시험에 나온 문제</h2></div><div class="pgrid">${past.map((p) => pCard(p, id)).join('')}</div></div>` : ''}
       ${from && P(from) ? `<div class="sec"><a class="btn main" href="#/p/${from}">원래 문제로 돌아가기 →</a></div>` : ''}
       ${!from ? nextConceptHtml(id) : ''}`
 
