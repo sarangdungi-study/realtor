@@ -3098,6 +3098,40 @@ a.icon-btn {
   margin-right: 4px;
 }
 
+/* 문제 풀이 아래: 왜 그럴까요 */
+.pw {
+  margin-top: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+}
+.pw h3 {
+  margin: 0;
+  font-size: 18px;
+}
+.pw-c {
+  margin-top: 12px;
+}
+.pw-c + .pw-c {
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+.pw-c p + p {
+  margin-top: 6px;
+}
+.pw-n {
+  display: inline-block;
+  padding: 6px 0;
+  color: var(--marker-ink);
+  font-weight: 700;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.pw .why-u h3 {
+  margin: 10px 0 8px;
+  font-size: 16px;
+}
+
 /* 단계별 풀이 */
 .sol .sol-steps {
   margin: 8px 0 0;

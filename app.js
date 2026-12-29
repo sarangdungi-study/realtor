@@ -1435,7 +1435,7 @@ const { subjects: SUBJECTS, concepts: CONCEPTS, problems: PROBLEMS, details: DET
                 ? `<div class="sol"><span class="tag hand">풀이</span><br>${p.solution}</div>
               
               ${p.mistakes.length ? `<div style="margin-top:14px"><b>흔한 실수</b>${p.mistakes.map((m) => `<div class="mist">${m}</div>`).join('')}</div>` : ''}
-              ${lawHtml(p)}${pastHtml(p)}`
+              ${lawHtml(p)}${probWhyHtml(p)}${pastHtml(p)}`
                 : '<div style="margin-top:10px"><button class="btn sm" id="solBtn">풀이 보기</button></div>'
               : ''
           }
@@ -1498,6 +1498,28 @@ const { subjects: SUBJECTS, concepts: CONCEPTS, problems: PROBLEMS, details: DET
     return `<div class="sec" data-toc="이유와 연결"><div class="sec-h"><h2>${y.q ? '왜 그럴까요?' : '왜 나눌까요?'}</h2></div>
       <div class="card cd-card"><div class="why-w">${y.w.map((x) => `<p>${x}</p>`).join('')}${y.law ? '' : '<p class="why-note">조문에 적힌 이유가 아니라, 규정을 견주어 풀어 쓴 설명이에요.</p>'}</div>
       <div class="cd-block"><h3>여기에 쓰여요</h3><div class="why-u">${y.u.map(([t, to]) => `<a href="#/c/${to}"><span>${t}</span><b>${C(to).name} →</b></a>`).join('')}</div></div></div></div>`
+  }
+  // 문제 풀이 아래: 이 문제에 쓰인 개념의 이유와 이어지는 개념
+  function probWhyHtml(p) {
+    const W = (k) => (DETAILS[k] || {}).why
+    const own = p.concepts.filter(W)
+    if (!own.length) return ''
+    const seen = new Set(p.concepts)
+    const more = own
+      .flatMap((k) => W(k).u)
+      .filter(([, to]) => !seen.has(to) && seen.add(to))
+      .slice(0, 4)
+    return `<div class="pw why-w"><h3>왜 그럴까요?</h3>
+      ${own
+        .map(
+          (k) =>
+            `<div class="pw-c"><a class="pw-n" href="#/c/${k}?from=${p.id}">${C(k).name} →</a>${W(k)
+              .w.map((x) => `<p>${x}</p>`)
+              .join('')}</div>`,
+        )
+        .join('')}
+      ${own.every((k) => W(k).law) ? '' : '<p class="why-note">조문에 적힌 이유가 아니라, 규정을 견주어 풀어 쓴 설명이에요.</p>'}
+      ${more.length ? `<div class="why-u"><h3>여기에 쓰여요</h3>${more.map(([t, to]) => `<a href="#/c/${to}?from=${p.id}"><span>${t}</span><b>${C(to).name} →</b></a>`).join('')}</div>` : ''}</div>`
   }
   function nextConceptHtml(id) {
     const ids = Object.keys(CONCEPTS)
