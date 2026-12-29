@@ -1495,7 +1495,7 @@ const { subjects: SUBJECTS, concepts: CONCEPTS, problems: PROBLEMS, details: DET
   // 왜 나누는지, 그 구별이 어느 개념에서 다시 쓰이는지
   function whyHtml(y) {
     if (!y) return ''
-    return `<div class="sec" data-toc="이유와 연결"><div class="sec-h"><h2>왜 나눌까요?</h2></div>
+    return `<div class="sec" data-toc="이유와 연결"><div class="sec-h"><h2>${y.q ? '왜 그럴까요?' : '왜 나눌까요?'}</h2></div>
       <div class="card cd-card"><div class="why-w">${y.w.map((x) => `<p>${x}</p>`).join('')}${y.law ? '' : '<p class="why-note">조문에 적힌 이유가 아니라, 규정을 견주어 풀어 쓴 설명이에요.</p>'}</div>
       <div class="cd-block"><h3>여기에 쓰여요</h3><div class="why-u">${y.u.map(([t, to]) => `<a href="#/c/${to}"><span>${t}</span><b>${C(to).name} →</b></a>`).join('')}</div></div></div></div>`
   }
